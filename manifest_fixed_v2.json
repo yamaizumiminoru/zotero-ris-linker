@@ -1,0 +1,20 @@
+{
+    "manifest_version": 2,
+    "name": "Zotero RIS Linker",
+    "version": "1.0.0",
+    "description": "Helper plugin to link RIS and PDF files",
+    "homepage_url": "https://github.com/windingwind/zotero-plugin-template#readme",
+    "author": "windingwind",
+    "icons": {
+        "48": "content/icons/favicon@0.5x.png",
+        "96": "content/icons/favicon.png"
+    },
+    "applications": {
+        "zotero": {
+            "id": "zotero-ris-linker@antigravity",
+            "strict_min_version": "6.999",
+            "strict_max_version": "8.*",
+            "update_url": "https://127.0.0.1/update.json"
+        }
+    }
+}

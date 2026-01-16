@@ -1,24 +1,24 @@
 {
-  "name": "zotero-plugin-template",
+  "name": "zotero-ris-linker",
   "type": "module",
-  "version": "3.1.0",
-  "description": "Zotero Plugin Template",
+  "version": "1.0.0",
+  "description": "Helper plugin to link RIS and PDF files",
   "config": {
-    "addonName": "Zotero Plugin Template",
-    "addonID": "addontemplate@euclpts.com",
-    "addonRef": "addontemplate",
-    "addonInstance": "AddonTemplate",
-    "prefsPrefix": "extensions.zotero.addontemplate"
+    "addonName": "Zotero RIS Linker",
+    "addonID": "zotero-ris-linker@antigravity",
+    "addonRef": "zoteroRISLinker",
+    "addonInstance": "ZoteroRISLinker",
+    "prefsPrefix": "extensions.zotero.rislinker"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/windingwind/zotero-plugin-template.git"
+    "url": "git+https://github.com/yamaizumiminoru/zotero-ris-linker.git"
   },
-  "author": "windingwind",
+  "author": "yamaizumiminoru",
   "bugs": {
-    "url": "https://github.com/windingwind/zotero-plugin-template/issues"
+    "url": "https://github.com/yamaizumiminoru/zotero-ris-linker/issues"
   },
-  "homepage": "https://github.com/windingwind/zotero-plugin-template#readme",
+  "homepage": "https://github.com/yamaizumiminoru/zotero-ris-linker#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",

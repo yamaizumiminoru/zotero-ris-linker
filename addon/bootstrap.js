@@ -1,58 +1,70 @@
-/**
- * Most of this code is from Zotero team's official Make It Red example[1]
- * or the Zotero 7 documentation[2].
- * [1] https://github.com/zotero/make-it-red
- * [2] https://www.zotero.org/support/dev/zotero_7_for_developers
- */
-
 var chromeHandle;
 
-function install(data, reason) {}
+function install(data, reason) { }
 
 async function startup({ id, version, resourceURI, rootURI }, reason) {
-  var aomStartup = Components.classes[
-    "@mozilla.org/addons/addon-manager-startup;1"
-  ].getService(Components.interfaces.amIAddonManagerStartup);
-  var manifestURI = Services.io.newURI(rootURI + "manifest.json");
-  chromeHandle = aomStartup.registerChrome(manifestURI, [
-    ["content", "__addonRef__", rootURI + "content/"],
-  ]);
+  Zotero.debug('[RIS-Linker] startup begin');
+  Zotero.debug('[RIS-Linker] rootURI: ' + rootURI);
 
-  /**
-   * Global variables for plugin code.
-   * The `_globalThis` is the global root variable of the plugin sandbox environment
-   * and all child variables assigned to it is globally accessible.
-   * See `src/index.ts` for details.
-   */
-  const ctx = { rootURI };
-  ctx._globalThis = ctx;
+  try {
+    var aomStartup = Components.classes[
+      "@mozilla.org/addons/addon-manager-startup;1"
+    ].getService(Components.interfaces.amIAddonManagerStartup);
 
-  Services.scriptloader.loadSubScript(
-    `${rootURI}/content/scripts/__addonRef__.js`,
-    ctx,
-  );
-  await Zotero.__addonInstance__.hooks.onStartup();
-}
+    var manifestURI = Services.io.newURI(rootURI + "manifest.json");
+    chromeHandle = aomStartup.registerChrome(manifestURI, [
+      ["content", "zotero-ris-linker", rootURI + "content/"],
+    ]);
 
-async function onMainWindowLoad({ window }, reason) {
-  await Zotero.__addonInstance__?.hooks.onMainWindowLoad(window);
-}
+    // Setup context
+    const ctx = { rootURI };
+    ctx._globalThis = ctx;
+    ctx.Zotero = Zotero;
+    ctx.Services = Services;
+    ctx.Components = Components;
 
-async function onMainWindowUnload({ window }, reason) {
-  await Zotero.__addonInstance__?.hooks.onMainWindowUnload(window);
+    // Load from root (Proven Working Strategy)
+    let loadURI = rootURI + "zoteroRISLinker.js";
+    loadURI = loadURI.replace(/([^:]\/)\/\//g, "$1/");
+
+    Zotero.debug('[RIS-Linker] Loading script from: ' + loadURI);
+
+    try {
+      Services.scriptloader.loadSubScript(loadURI, ctx);
+      Zotero.debug('[RIS-Linker] Script loaded successfully');
+    } catch (e) {
+      Zotero.debug('[RIS-Linker] Failed to load script: ' + e);
+      // If this fails, the menu won't work, but we are removing the debug menu now.
+    }
+
+    await Zotero.uiReadyPromise;
+
+    // Standard hook
+    if (Zotero.ZoteroRISLinker && Zotero.ZoteroRISLinker.hooks) {
+      await Zotero.ZoteroRISLinker.hooks.onStartup();
+    }
+
+    Zotero.debug('[RIS-Linker] startup done');
+  } catch (e) {
+    Zotero.debug(`[RIS-Linker] Startup Error: ${e}\n${e.stack}`);
+  }
 }
 
 async function shutdown({ id, version, resourceURI, rootURI }, reason) {
-  if (reason === APP_SHUTDOWN) {
-    return;
-  }
+  if (reason === APP_SHUTDOWN) return;
 
-  await Zotero.__addonInstance__?.hooks.onShutdown();
+  try {
+    if (Zotero.ZoteroRISLinker && Zotero.ZoteroRISLinker.hooks) {
+      await Zotero.ZoteroRISLinker.hooks.onShutdown();
+    }
 
-  if (chromeHandle) {
-    chromeHandle.destruct();
-    chromeHandle = null;
+    if (chromeHandle) {
+      chromeHandle.destruct();
+      chromeHandle = null;
+    }
+  } catch (e) {
+    Zotero.debug('[RIS-Linker] Shutdown Error: ' + e);
   }
 }
 
-async function uninstall(data, reason) {}
+function uninstall(data, reason) { }
